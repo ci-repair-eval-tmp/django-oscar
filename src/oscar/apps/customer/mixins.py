@@ -98,13 +98,19 @@ class AnonymousOrderMixin:
         return self.kwargs.get("order_number")
 
     @property
-    def hash(self):
+    def verification_hash(self):
         return self.kwargs.get("hash")
 
-    def get_object(self):
+    def get_object(self, queryset=None):
+        if queryset is None:
+            queryset = Order.objects
         try:
-            order = Order.objects.get(user=None, number=self.order_number)
-            if order.check_verification_hash(self.hash) and order.email == self.email:
+            order = queryset.get(user=None, number=self.order_number)
+            if (
+                self.email
+                and order.check_verification_hash(self.verification_hash)
+                and order.email == self.email
+            ):
                 return order
         except (AttributeError, Order.DoesNotExist):
             return None

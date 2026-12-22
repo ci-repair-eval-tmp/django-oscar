@@ -19,19 +19,19 @@ from oscar.core.utils import safe_referrer
 from oscar.views.generic import PostActionMixin
 
 from . import signals
-from .forms import AnonymousOrderForm
-from .mixins import AnonymousOrderMixin
 
-PageTitleMixin, RegisterUserMixin = get_classes(
-    "customer.mixins", ["PageTitleMixin", "RegisterUserMixin"]
+PageTitleMixin, RegisterUserMixin, AnonymousOrderMixin = get_classes(
+    "customer.mixins",
+    ["PageTitleMixin", "RegisterUserMixin", "AnonymousOrderMixin"],
 )
 CustomerDispatcher = get_class("customer.utils", "CustomerDispatcher")
 EmailAuthenticationForm, EmailUserCreationForm, OrderSearchForm = get_classes(
     "customer.forms",
     ["EmailAuthenticationForm", "EmailUserCreationForm", "OrderSearchForm"],
 )
-ProfileForm, ConfirmPasswordForm = get_classes(
-    "customer.forms", ["ProfileForm", "ConfirmPasswordForm"]
+ProfileForm, ConfirmPasswordForm, AnonymousOrderForm = get_classes(
+    "customer.forms",
+    ["ProfileForm", "ConfirmPasswordForm", "AnonymousOrderForm"],
 )
 UserAddressForm = get_class("address.forms", "UserAddressForm")
 Order = get_model("order", "Order")
@@ -641,7 +641,10 @@ class AnonymousOrderFormView(AnonymousOrderMixin, generic.FormView):
     def get_success_url(self):
         return reverse(
             "customer:anon-order",
-            kwargs={"order_number": self.order_number, "hash": self.hash},
+            kwargs={
+                "order_number": self.order_number,
+                "hash": self.verification_hash,
+            },
         )
 
 
@@ -654,7 +657,7 @@ class AnonymousOrderDetailView(AnonymousOrderMixin, generic.DetailView):
             return redirect(
                 "customer:anon-order-form",
                 order_number=self.order_number,
-                hash=self.hash,
+                hash=self.verification_hash,
             )
         return super().dispatch(request, *args, **kwargs)
 
