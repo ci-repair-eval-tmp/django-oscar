@@ -15,13 +15,34 @@ class TestAnAnonymousUser(WebTestCase):
         self.assertEqual(http_client.NOT_FOUND, response.status_code)
 
     def test_can_see_order_status(self):
-        order = create_order()
+        order = create_order(guest_email="test@example.com")
         path = reverse(
             "customer:anon-order",
             kwargs={"order_number": order.number, "hash": order.verification_hash()},
         )
-        response = self.app.get(path)
+        session = self.client.session
+        session["anon_order_email"] = order.email
+        session.save()
+        response = self.client.get(path)
         self.assertEqual(http_client.OK, response.status_code)
+
+    def test_redirects_to_form_when_email_is_not_in_session(self):
+        order = create_order(guest_email="test@example.com")
+        path = reverse(
+            "customer:anon-order",
+            kwargs={"order_number": order.number, "hash": order.verification_hash()},
+        )
+        response = self.client.get(path)
+        self.assertRedirects(
+            response,
+            reverse(
+                "customer:anon-order-form",
+                kwargs={
+                    "order_number": order.number,
+                    "hash": order.verification_hash(),
+                },
+            ),
+        )
 
     def test_gets_404_when_using_incorrect_hash(self):
         order = create_order()
