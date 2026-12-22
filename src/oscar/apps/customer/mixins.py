@@ -101,11 +101,33 @@ class AnonymousOrderMixin:
     def hash(self):
         return self.kwargs.get("hash")
 
-    def get_object(self):
+    def get_order(self):
+        """
+        Return the anonymous order identified by the order number and hash.
+
+        ``None`` is returned when no matching order exists or when the
+        verification hash is invalid.
+        """
         try:
             order = Order.objects.get(user=None, number=self.order_number)
-            if order.check_verification_hash(self.hash) and order.email == self.email:
-                return order
         except (AttributeError, Order.DoesNotExist):
             return None
-        return None
+        if not order.check_verification_hash(self.hash):
+            return None
+        return order
+
+    def is_email_verified(self, order):
+        """
+        Return whether the visitor has verified the email address used for the
+        order. The email is stored in the session by the order status form.
+
+        Orders without an email address cannot be verified, so the verification
+        hash in the URL is the only protection available for them.
+        """
+        return not order.email or order.email == self.email
+
+    def get_object(self):
+        order = self.get_order()
+        if order is None or not self.is_email_verified(order):
+            return None
+        return order

@@ -650,7 +650,13 @@ class AnonymousOrderDetailView(AnonymousOrderMixin, generic.DetailView):
     template_name = "oscar/customer/anon_order.html"
 
     def dispatch(self, request, *args, **kwargs):
-        if not self.get_object():
+        order = self.get_order()
+        # Do not reveal whether an order exists unless the URL hash is valid.
+        if order is None:
+            raise http.Http404()
+        # The order lookup is valid, but the visitor has not yet verified the
+        # email address used for the order. Ask them to do so first.
+        if not self.is_email_verified(order):
             return redirect(
                 "customer:anon-order-form",
                 order_number=self.order_number,
