@@ -26,7 +26,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext, pgettext_lazy
-from treebeard.mp_tree import MP_Node
+from treebeard.mp_tree import MP_Node, MP_NodeManager
 
 from oscar.core.decorators import deprecated
 from oscar.core.loading import get_class, get_classes, get_model
@@ -179,7 +179,7 @@ class AbstractCategory(MP_Node):
     _slug_separator = "/"
     _full_name_separator = " > "
 
-    objects = CategoryQuerySet.as_manager()
+    objects = MP_NodeManager.from_queryset(CategoryQuerySet)()
 
     def __str__(self):
         return self.full_name
@@ -298,7 +298,7 @@ class AbstractCategory(MP_Node):
         if you don't want to include the category itself. It's a separate
         function as it's commonly used in templates.
         """
-        return self.get_tree(self)
+        return self.__class__.objects.filter(path__startswith=self.path)
 
     def get_url_cache_key(self):
         current_locale = get_language()
