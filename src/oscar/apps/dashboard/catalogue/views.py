@@ -580,11 +580,11 @@ class CategoryListView(SingleTableView):
     context_table_name = "categories"
 
     def get_queryset(self):
-        return Category.get_root_nodes()
+        return Category.objects.filter(depth=1)
 
     def get_context_data(self, *args, **kwargs):
         ctx = super().get_context_data(*args, **kwargs)
-        ctx["child_categories"] = Category.get_root_nodes()
+        ctx["child_categories"] = Category.objects.filter(depth=1)
         return ctx
 
 

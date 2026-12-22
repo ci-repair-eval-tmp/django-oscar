@@ -36,19 +36,21 @@ def test_raises_exception_if_app_has_already_been_forked():
         customisation.fork_app("partner", VALID_FOLDER_PATH, "partner")
 
 
-def test_creates_new_folder(tmpdir):
-    path = tmpdir.mkdir("fork")
+def test_creates_new_folder(tmp_path):
+    path = tmp_path / "fork"
+    path.mkdir()
     customisation.fork_app("order", str(path), "order")
-    path.join("order").ensure_dir()
+    (path / "order").mkdir(parents=True, exist_ok=True)
 
 
-def test_creates_init_file(tmpdir, monkeypatch):
-    path = tmpdir.mkdir("fork")
+def test_creates_init_file(tmp_path, monkeypatch):
+    path = tmp_path / "fork"
+    path.mkdir()
     customisation.fork_app("order", str(path), "order")
 
-    path.join("order").join("__init__.py").ensure()
+    (path / "order" / "__init__.py").touch(exist_ok=True)
 
-    monkeypatch.syspath_prepend(str(tmpdir))
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     config_module = __import__("fork.order.apps", fromlist=["OrderConfig"])
     delete_from_import_cache("fork.order.apps")
@@ -56,52 +58,56 @@ def test_creates_init_file(tmpdir, monkeypatch):
     expected_string = "default_app_config = '{}.apps.OrderConfig".format(
         config_module.OrderConfig.name
     )
-    contents = path.join("order").join("__init__.py").read()
+    contents = (path / "order" / "__init__.py").read_text()
     assert expected_string in contents
 
 
-def test_handles_dashboard_app(tmpdir):
+def test_handles_dashboard_app(tmp_path):
     # Dashboard apps are fiddly as they aren't identified by a single app
     # label.
-    path = tmpdir.mkdir("fork")
+    path = tmp_path / "fork"
+    path.mkdir()
     customisation.fork_app("catalogue_dashboard", str(path), "dashboard.catalogue")
     # Check __init__.py created (and supporting folders)
 
-    path.join("dashboard").join("catalogue").join("__init__.py").ensure()
+    (path / "dashboard" / "catalogue" / "__init__.py").touch(exist_ok=True)
 
 
-def test_creates_models_and_admin_file(tmpdir):
-    path = tmpdir.mkdir("fork")
+def test_creates_models_and_admin_file(tmp_path):
+    path = tmp_path / "fork"
+    path.mkdir()
     customisation.fork_app("order", str(path), "order")
     for module, expected_string in [
         ("models", "from oscar.apps.order.models import *"),
         ("admin", "from oscar.apps.order.admin import *"),
         ("apps", "OrderConfig"),
     ]:
-        filepath = path.join("order").join("%s.py" % module)
-        filepath.ensure()
-        contents = filepath.read()
+        filepath = path / "order" / ("%s.py" % module)
+        filepath.touch(exist_ok=True)
+        contents = filepath.read_text()
         assert expected_string in contents
 
 
-def test_copies_in_migrations_when_needed(tmpdir):
-    path = tmpdir.mkdir("fork")
+def test_copies_in_migrations_when_needed(tmp_path):
+    path = tmp_path / "fork"
+    path.mkdir()
     for app, has_models in [("order", True), ("search", False)]:
         customisation.fork_app(app, str(path), app)
 
-        native_migration_path = path.join(app).join("migrations")
-        assert has_models == native_migration_path.check()
+        native_migration_path = path / app / "migrations"
+        assert has_models == native_migration_path.exists()
 
 
-def test_dashboard_app_config(tmpdir, monkeypatch):
-    path = tmpdir.mkdir("fork")
+def test_dashboard_app_config(tmp_path, monkeypatch):
+    path = tmp_path / "fork"
+    path.mkdir()
     customisation.fork_app("dashboard", str(path), "dashboard")
 
-    path.join("__init__.py").write("")
-    monkeypatch.syspath_prepend(str(tmpdir))
+    (path / "__init__.py").write_text("")
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     config_module = __import__(
-        "%s.dashboard.apps" % path.basename, fromlist=["DashboardConfig"]
+        "%s.dashboard.apps" % path.name, fromlist=["DashboardConfig"]
     )
 
     assert hasattr(config_module, "DashboardConfig")

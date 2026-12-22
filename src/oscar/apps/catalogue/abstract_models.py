@@ -36,8 +36,9 @@ from oscar.models.fields import AutoSlugField, NullCharField
 from oscar.models.fields.slugfield import SlugField
 from oscar.utils.models import get_image_upload_path
 
-CategoryQuerySet, ProductQuerySet = get_classes(
-    "catalogue.managers", ["CategoryQuerySet", "ProductQuerySet"]
+CategoryQuerySet, CategoryManager, ProductQuerySet = get_classes(
+    "catalogue.managers",
+    ["CategoryQuerySet", "CategoryManager", "ProductQuerySet"],
 )
 ProductAttributesContainer = get_class(
     "catalogue.product_attributes", "ProductAttributesContainer"
@@ -179,7 +180,7 @@ class AbstractCategory(MP_Node):
     _slug_separator = "/"
     _full_name_separator = " > "
 
-    objects = CategoryQuerySet.as_manager()
+    objects = CategoryManager()
 
     def __str__(self):
         return self.full_name
@@ -266,7 +267,7 @@ class AbstractCategory(MP_Node):
     @classmethod
     def fix_tree(cls, destructive=False, fix_paths=False):
         super().fix_tree(destructive, fix_paths)
-        for node in cls.get_root_nodes():
+        for node in cls.objects.filter(depth=1):
             # ancestors_are_public *must* be True for root nodes, or all trees
             # will become non-public
             if not node.ancestors_are_public:
@@ -298,7 +299,7 @@ class AbstractCategory(MP_Node):
         if you don't want to include the category itself. It's a separate
         function as it's commonly used in templates.
         """
-        return self.get_tree(self)
+        return self.get_descendants(include_self=True)
 
     def get_url_cache_key(self):
         current_locale = get_language()
