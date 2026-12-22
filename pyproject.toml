@@ -76,7 +76,7 @@ test = [
     "vdt.versionplugin.wheel",
     "pylint>=3.2.4",
     "pylint-django>=2.5.5",
-    "black>=24.4.2",
+    "black>=24.4.2,<26.0.0",
     "psycopg2-binary>=2.8,<2.10",
     "sorl-thumbnail>=12.10.0,<13.0.0",
     "easy-thumbnails>=2.9,<2.11",
@@ -90,3 +90,6 @@ sorl-thumbnail = [
 easy-thumbnails = [
     "easy-thumbnails>=2.9,<2.11",
 ]
+
+[tool.black]
+target-version = ["py312"]
