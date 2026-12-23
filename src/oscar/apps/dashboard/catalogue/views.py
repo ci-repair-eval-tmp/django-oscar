@@ -57,7 +57,7 @@ ProductTable, CategoryTable, AttributeOptionGroupTable, OptionTable = get_classe
     "dashboard.catalogue.tables",
     ("ProductTable", "CategoryTable", "AttributeOptionGroupTable", "OptionTable"),
 )
-(PopUpWindowCreateMixin, PopUpWindowUpdateMixin, PopUpWindowDeleteMixin) = get_classes(
+PopUpWindowCreateMixin, PopUpWindowUpdateMixin, PopUpWindowDeleteMixin = get_classes(
     "dashboard.views",
     ("PopUpWindowCreateMixin", "PopUpWindowUpdateMixin", "PopUpWindowDeleteMixin"),
 )
@@ -311,18 +311,18 @@ class ProductCreateUpdateView(PartnerProductFilterMixin, generic.UpdateView):
         if self.creating:
             if self.parent is None:
                 return _("Create new %(product_class)s product") % {
-                    "product_class": self.product_class.name
+                    "product_class": self.product_class.name,
                 }
             else:
                 return _("Create new variant of %(parent_product)s") % {
-                    "parent_product": self.parent.title
+                    "parent_product": self.parent.title,
                 }
         else:
             if self.object.title or not self.parent:
                 return self.object.title
             else:
                 return _("Editing variant of %(parent_product)s") % {
-                    "parent_product": self.parent.title
+                    "parent_product": self.parent.title,
                 }
 
     def get_form_kwargs(self):
@@ -828,7 +828,9 @@ class AttributeOptionGroupCreateUpdateView(generic.UpdateView):
             self.object = form.save(commit=False)
 
         attribute_option_formset = self.attribute_option_formset(
-            self.request.POST, self.request.FILES, instance=self.object
+            self.request.POST,
+            self.request.FILES,
+            instance=self.object,
         )
 
         is_valid = form.is_valid() and attribute_option_formset.is_valid()
@@ -853,7 +855,8 @@ class AttributeOptionGroupCreateUpdateView(generic.UpdateView):
             _("Your submitted data was not valid - please correct the errors below"),
         )
         ctx = self.get_context_data(
-            form=form, attribute_option_formset=attribute_option_formset
+            form=form,
+            attribute_option_formset=attribute_option_formset,
         )
         return self.render_to_response(ctx)
 
@@ -883,7 +886,8 @@ class AttributeOptionGroupCreateUpdateView(generic.UpdateView):
 
 
 class AttributeOptionGroupCreateView(
-    PopUpWindowCreateMixin, AttributeOptionGroupCreateUpdateView
+    PopUpWindowCreateMixin,
+    AttributeOptionGroupCreateUpdateView,
 ):
     creating = True
 
@@ -900,13 +904,15 @@ class AttributeOptionGroupCreateView(
 
 
 class AttributeOptionGroupUpdateView(
-    PopUpWindowUpdateMixin, AttributeOptionGroupCreateUpdateView
+    PopUpWindowUpdateMixin,
+    AttributeOptionGroupCreateUpdateView,
 ):
     creating = False
 
     def get_object(self, queryset=None):
         attribute_option_group = get_object_or_404(
-            AttributeOptionGroup, pk=self.kwargs["pk"]
+            AttributeOptionGroup,
+            pk=self.kwargs["pk"],
         )
         return attribute_option_group
 
