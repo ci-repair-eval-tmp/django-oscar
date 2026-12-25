@@ -44,6 +44,24 @@ ProductAttributesContainer = get_class(
 )
 
 
+def _category_manager_base():
+    """
+    Return the manager class used by treebeard's ``MP_Node`` model.
+
+    Recent versions of django-treebeard moved model-level helper methods
+    (such as ``get_tree`` and ``get_root_nodes``) onto the model manager.
+    Oscar replaces the default manager with one built from
+    :class:`CategoryQuerySet`, so it has to inherit from treebeard's manager
+    as well in order to keep those helpers available.
+    """
+    for klass in MP_Node.__mro__:
+        manager = klass.__dict__.get("objects")
+        if manager is not None:
+            manager = getattr(manager, "manager", manager)
+            return type(manager)
+    return models.Manager
+
+
 # pylint: disable=abstract-method
 class ReverseStartsWith(StartsWith):
     """
@@ -179,7 +197,7 @@ class AbstractCategory(MP_Node):
     _slug_separator = "/"
     _full_name_separator = " > "
 
-    objects = CategoryQuerySet.as_manager()
+    objects = _category_manager_base().from_queryset(CategoryQuerySet)()
 
     def __str__(self):
         return self.full_name
