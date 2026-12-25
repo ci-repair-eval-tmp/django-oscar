@@ -650,7 +650,10 @@ class AnonymousOrderDetailView(AnonymousOrderMixin, generic.DetailView):
     template_name = "oscar/customer/anon_order.html"
 
     def dispatch(self, request, *args, **kwargs):
-        if not self.get_object():
+        order = self.get_order()
+        if order is None:
+            raise http.Http404()
+        if order.email != self.email:
             return redirect(
                 "customer:anon-order-form",
                 order_number=self.order_number,
