@@ -101,11 +101,21 @@ class AnonymousOrderMixin:
     def hash(self):
         return self.kwargs.get("hash")
 
-    def get_object(self):
+    def get_order(self):
+        """
+        Return the order referenced by the URL, or ``None`` if no such order
+        exists or the verification hash does not match.
+        """
         try:
             order = Order.objects.get(user=None, number=self.order_number)
-            if order.check_verification_hash(self.hash) and order.email == self.email:
-                return order
-        except (AttributeError, Order.DoesNotExist):
+        except Order.DoesNotExist:
             return None
-        return None
+        if not order.check_verification_hash(self.hash):
+            return None
+        return order
+
+    def get_object(self):
+        order = self.get_order()
+        if order is None or order.email != self.email:
+            return None
+        return order
