@@ -36,8 +36,14 @@ dependencies = [
     "django-extra-views>=0.13,<0.17",
     # Search support
     "django-haystack>=3.0b1",
-    # Treebeard is used for categories
-    "django-treebeard>=4.3.0",
+    # Treebeard is used for categories. Pinned below 7.0: treebeard 7 moved the
+    # tree methods (get_tree, get_root_nodes, add_root, fix_tree, ...) from the
+    # model class to the model manager, so the class-level API used by
+    # AbstractCategory (and the plain CategoryQuerySet.as_manager() manager) no
+    # longer resolves. Treebeard 7 also requires Django>=5.2, while Oscar still
+    # supports Django 4.2. Raise the bound once Oscar is ported to the manager
+    # API.
+    "django-treebeard>=4.3.0,<7.0",
     # Babel is used for currency formatting
     "Babel>=1.0,<3.0",
     # For manipulating search URLs
