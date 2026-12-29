@@ -3,7 +3,7 @@ from collections import defaultdict
 from django.db import models
 from django.db.models import Exists, OuterRef, Prefetch, F
 from django.db.models.constants import LOOKUP_SEP
-from treebeard.mp_tree import MP_NodeQuerySet
+from treebeard.mp_tree import MP_NodeManager, MP_NodeQuerySet
 
 from oscar.core.loading import get_model
 
@@ -253,3 +253,18 @@ class CategoryQuerySet(MP_NodeQuerySet):
         Browsable categories that are not excluded for the menu
         """
         return self.browsable().exclude(exclude_from_menu=True)
+
+
+class CategoryManager(MP_NodeManager.from_queryset(CategoryQuerySet)):
+    """
+    Manager for the Category model.
+
+    Treebeard's tree level helpers (``add_root()``, ``get_tree()``,
+    ``get_root_nodes()``, ``fix_tree()``, ...) belong to the model manager.
+    Using ``CategoryQuerySet.as_manager()`` alone only exposes the queryset API
+    on ``Category.objects``, so those helpers are unavailable and treebeard's
+    backward compatibility shim for the deprecated class methods fails.
+    """
+
+    def get_queryset(self):
+        return CategoryQuerySet(self.model, using=self._db, hints=self._hints)
