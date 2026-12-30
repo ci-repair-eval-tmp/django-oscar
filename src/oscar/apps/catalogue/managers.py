@@ -3,7 +3,7 @@ from collections import defaultdict
 from django.db import models
 from django.db.models import Exists, OuterRef, Prefetch, F
 from django.db.models.constants import LOOKUP_SEP
-from treebeard.mp_tree import MP_NodeQuerySet
+from treebeard.mp_tree import MP_NodeManager, MP_NodeQuerySet
 
 from oscar.core.loading import get_model
 
@@ -253,3 +253,16 @@ class CategoryQuerySet(MP_NodeQuerySet):
         Browsable categories that are not excluded for the menu
         """
         return self.browsable().exclude(exclude_from_menu=True)
+
+
+class CategoryManager(MP_NodeManager.from_queryset(CategoryQuerySet)):
+    """
+    Treebeard manager that keeps Oscar's custom ``CategoryQuerySet`` methods.
+
+    Treebeard 7 moved tree operations such as ``get_tree`` and
+    ``get_root_nodes`` from the node model onto the manager, so the default
+    manager must provide both the tree manager API and Oscar's queryset.
+    """
+
+    def get_queryset(self):
+        return CategoryQuerySet(self.model, using=self._db)
