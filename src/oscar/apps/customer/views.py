@@ -632,10 +632,11 @@ class AnonymousOrderFormView(AnonymousOrderMixin, generic.FormView):
     template_name = "oscar/customer/anon_order_form.html"
 
     def form_valid(self, form):
-        self.request.session["anon_order_email"] = form.cleaned_data["email"]
-        if not self.get_object():
+        order = self.get_order()
+        if order is None or (order.email and order.email != form.cleaned_data["email"]):
             form.add_error(None, _("Order not found"))
             return self.form_invalid(form)
+        self.request.session["anon_order_email"] = form.cleaned_data["email"]
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -650,7 +651,10 @@ class AnonymousOrderDetailView(AnonymousOrderMixin, generic.DetailView):
     template_name = "oscar/customer/anon_order.html"
 
     def dispatch(self, request, *args, **kwargs):
-        if not self.get_object():
+        order = self.get_order()
+        if order is None:
+            raise http.Http404()
+        if order.email and order.email != self.email:
             return redirect(
                 "customer:anon-order-form",
                 order_number=self.order_number,
