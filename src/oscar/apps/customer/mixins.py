@@ -3,6 +3,7 @@ import logging
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
+from django.http import Http404
 
 from oscar.apps.customer.signals import user_registered
 from oscar.core.compat import get_user_model
@@ -104,8 +105,11 @@ class AnonymousOrderMixin:
     def get_object(self):
         try:
             order = Order.objects.get(user=None, number=self.order_number)
-            if order.check_verification_hash(self.hash) and order.email == self.email:
-                return order
+            valid_hash = order.check_verification_hash(self.hash)
         except (AttributeError, Order.DoesNotExist):
+            raise Http404()
+        if not valid_hash:
+            raise Http404()
+        if order.email != self.email:
             return None
-        return None
+        return order

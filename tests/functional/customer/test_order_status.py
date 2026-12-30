@@ -21,6 +21,11 @@ class TestAnAnonymousUser(WebTestCase):
             kwargs={"order_number": order.number, "hash": order.verification_hash()},
         )
         response = self.app.get(path)
+        self.assertEqual(http_client.FOUND, response.status_code)
+
+        form = next(form for form in response.follow().forms if "email" in form.fields)
+        form["email"] = order.email
+        response = form.submit().follow()
         self.assertEqual(http_client.OK, response.status_code)
 
     def test_gets_404_when_using_incorrect_hash(self):
