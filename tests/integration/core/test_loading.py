@@ -80,22 +80,22 @@ class ClassLoadingWithLocalOverrideTests(TestCase):
 
     def test_loading_class_defined_in_local_module(self):
         with override_settings(INSTALLED_APPS=self.installed_apps):
-            (Free,) = get_classes("shipping.methods", ("Free",))
+            Free, = get_classes("shipping.methods", ("Free",))
             self.assertEqual("tests._site.apps.shipping.methods", Free.__module__)
 
     def test_loading_class_which_is_not_defined_in_local_module(self):
         with override_settings(INSTALLED_APPS=self.installed_apps):
-            (FixedPrice,) = get_classes("shipping.methods", ("FixedPrice",))
+            FixedPrice, = get_classes("shipping.methods", ("FixedPrice",))
             self.assertEqual("oscar.apps.shipping.methods", FixedPrice.__module__)
 
     def test_loading_class_from_module_not_defined_in_local_app(self):
         with override_settings(INSTALLED_APPS=self.installed_apps):
-            (Repository,) = get_classes("shipping.repository", ("Repository",))
+            Repository, = get_classes("shipping.repository", ("Repository",))
             self.assertEqual("oscar.apps.shipping.repository", Repository.__module__)
 
     def test_loading_classes_defined_in_both_local_and_oscar_modules(self):
         with override_settings(INSTALLED_APPS=self.installed_apps):
-            (Free, FixedPrice) = get_classes("shipping.methods", ("Free", "FixedPrice"))
+            Free, FixedPrice = get_classes("shipping.methods", ("Free", "FixedPrice"))
             self.assertEqual("tests._site.apps.shipping.methods", Free.__module__)
             self.assertEqual("oscar.apps.shipping.methods", FixedPrice.__module__)
 
@@ -109,7 +109,7 @@ class ClassLoadingWithLocalOverrideTests(TestCase):
             )
             self.installed_apps[replaced_app_idx] = "shipping.apps.ShippingConfig"
             with override_settings(INSTALLED_APPS=self.installed_apps):
-                (Free,) = get_classes("shipping.methods", ("Free",))
+                Free, = get_classes("shipping.methods", ("Free",))
                 self.assertEqual("shipping.methods", Free.__module__)
 
     def test_overriding_view_is_possible_without_overriding_app(self):
@@ -139,7 +139,7 @@ class ClassLoadingWithLocalOverrideWithMultipleSegmentsTests(TestCase):
 
     def test_loading_class_defined_in_local_module(self):
         with override_settings(INSTALLED_APPS=self.installed_apps):
-            (Free,) = get_classes("shipping.methods", ("Free",))
+            Free, = get_classes("shipping.methods", ("Free",))
             self.assertEqual("tests._site.apps.shipping.methods", Free.__module__)
 
 

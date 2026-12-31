@@ -230,7 +230,7 @@ class TestOptionAddToBasketView(TestCase):
             1,
             "One line should have been added to the basket",
         )
-        (line,) = basket.all_lines()
+        line, = basket.all_lines()
 
         self.assertEqual(
             line.attributes.count(),
@@ -297,7 +297,7 @@ class TestOptionAddToBasketView(TestCase):
             1,
             "One line should have been added to the basket",
         )
-        (line,) = basket.all_lines()
+        line, = basket.all_lines()
 
         self.assertEqual(
             line.attributes.count(),
