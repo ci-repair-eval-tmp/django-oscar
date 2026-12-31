@@ -1,5 +1,4 @@
 # pylint: disable=wildcard-import, unused-wildcard-import
-
 """
 Vanilla product models
 """
