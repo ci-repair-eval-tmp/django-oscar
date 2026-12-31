@@ -26,7 +26,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext, pgettext_lazy
-from treebeard.mp_tree import MP_Node
+from treebeard.mp_tree import MP_Node, MP_NodeManager
 
 from oscar.core.decorators import deprecated
 from oscar.core.loading import get_class, get_classes, get_model
@@ -123,6 +123,11 @@ class AbstractProductClass(models.Model):
         return self.attributes.exists()
 
 
+class CategoryManager(MP_NodeManager.from_queryset(CategoryQuerySet)):
+    def get_queryset(self):
+        return CategoryQuerySet(self.model, using=self._db, hints=self._hints)
+
+
 class AbstractCategory(MP_Node):
     """
     A product category. Merely used for navigational purposes; has no
@@ -179,7 +184,7 @@ class AbstractCategory(MP_Node):
     _slug_separator = "/"
     _full_name_separator = " > "
 
-    objects = CategoryQuerySet.as_manager()
+    objects = CategoryManager()
 
     def __str__(self):
         return self.full_name
