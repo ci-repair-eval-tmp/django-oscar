@@ -1,8 +1,8 @@
-# pylint: disable=wildcard-import, unused-wildcard-import
-
 """
 Vanilla product models
 """
+
+# pylint: disable=wildcard-import, unused-wildcard-import
 from oscar.apps.catalogue.abstract_models import *
 from oscar.core.loading import is_model_registered
 
